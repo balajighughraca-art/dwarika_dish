@@ -1,0 +1,1731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dwarka Dish — Order Your Tiffin</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* ── TOKENS ─────────────────────────────────────────── */
+  :root {
+    --orange:     #C94A1A;
+    --orange-lt:  #F4EAE4;
+    --orange-mid: #E8833A;
+    --teal:       #1D6B7A;
+    --teal-lt:    #E6F4F6;
+    --cream:      #FBF7F2;
+    --cream-dark: #F0E8DC;
+    --ink:        #1A1210;
+    --muted:      #7A6A62;
+    --border:     #DDD4CA;
+    --white:      #FFFFFF;
+    --red-err:    #C0392B;
+    --green-ok:   #1A7A4A;
+    --radius:     14px;
+    --shadow:     0 4px 32px rgba(26,18,16,.10);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--ink);
+    min-height: 100vh;
+    padding: 0 0 80px;
+  }
+
+  /* ── HEADER ─────────────────────────────────────────── */
+  .site-header {
+    background: var(--orange);
+    padding: 28px 24px 24px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .site-header::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: repeating-linear-gradient(45deg, transparent, transparent 20px, rgba(255,255,255,.04) 20px, rgba(255,255,255,.04) 40px);
+  }
+  .header-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(32px, 7vw, 52px);
+    color: var(--white);
+    font-style: italic;
+    letter-spacing: -1px;
+    position: relative;
+  }
+  .header-logo span {
+    font-style: normal;
+    font-weight: 700;
+    letter-spacing: 4px;
+    font-size: 0.55em;
+    vertical-align: middle;
+    margin-left: 6px;
+    background: rgba(255,255,255,.18);
+    padding: 2px 10px;
+    border-radius: 4px;
+  }
+  .header-tag {
+    color: rgba(255,255,255,.82);
+    font-size: 13px;
+    font-weight: 300;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-top: 6px;
+    position: relative;
+  }
+  .peacock {
+    font-size: 28px;
+    display: block;
+    margin-bottom: 6px;
+    filter: drop-shadow(0 2px 6px rgba(0,0,0,.2));
+  }
+
+  /* ── NAV TABS ────────────────────────────────────────── */
+  .tabs {
+    display: flex;
+    background: var(--white);
+    border-bottom: 2px solid var(--border);
+    position: sticky; top: 0; z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,.06);
+  }
+  .tab-btn {
+    flex: 1;
+    padding: 14px 8px;
+    border: none;
+    background: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    transition: all .2s;
+    letter-spacing: .5px;
+  }
+  .tab-btn.active {
+    color: var(--orange);
+    border-bottom-color: var(--orange);
+  }
+  .tab-btn:hover:not(.active) { background: var(--cream); }
+
+  /* ── VIEWS ───────────────────────────────────────────── */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* ── FORM LAYOUT ─────────────────────────────────────── */
+  .form-wrap {
+    max-width: 680px;
+    margin: 32px auto;
+    padding: 0 16px;
+  }
+
+  .form-card {
+    background: var(--white);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+
+  .form-section {
+    padding: 28px 28px 4px;
+    border-bottom: 1px solid var(--cream-dark);
+  }
+  .form-section:last-child { border-bottom: none; padding-bottom: 28px; }
+
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    color: var(--teal);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-title .icon {
+    width: 32px; height: 32px;
+    background: var(--teal-lt);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+
+  .field-row { display: grid; gap: 16px; margin-bottom: 18px; }
+  .field-row.two { grid-template-columns: 1fr 1fr; }
+  @media (max-width: 520px) { .field-row.two { grid-template-columns: 1fr; } }
+
+  .field { display: flex; flex-direction: column; gap: 6px; }
+
+  label {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .6px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  label .req { color: var(--orange); margin-left: 2px; }
+
+  input[type="text"],
+  input[type="tel"],
+  input[type="email"],
+  select,
+  textarea {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    padding: 12px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    background: var(--cream);
+    color: var(--ink);
+    outline: none;
+    transition: border-color .2s, box-shadow .2s, background .2s;
+    width: 100%;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--orange);
+    background: var(--white);
+    box-shadow: 0 0 0 3px rgba(201,74,26,.12);
+  }
+  input.err, select.err, textarea.err {
+    border-color: var(--red-err);
+    box-shadow: 0 0 0 3px rgba(192,57,43,.10);
+  }
+  .err-msg {
+    font-size: 12px;
+    color: var(--red-err);
+    display: none;
+  }
+  .err-msg.show { display: block; }
+
+  textarea { resize: vertical; min-height: 90px; }
+  select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237A6A62' stroke-width='1.8' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 38px; }
+
+  /* ── PILL SELECTORS ──────────────────────────────────── */
+  .pill-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  .pill-group.single-col { flex-direction: column; }
+
+  .pill-opt {
+    position: relative;
+  }
+  .pill-opt input[type="radio"],
+  .pill-opt input[type="checkbox"] {
+    position: absolute;
+    opacity: 0;
+    width: 0; height: 0;
+  }
+  .pill-opt label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    border: 1.5px solid var(--border);
+    border-radius: 50px;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--ink);
+    background: var(--cream);
+    transition: all .18s;
+    user-select: none;
+    white-space: nowrap;
+  }
+  .pill-opt input:checked + label {
+    background: var(--orange);
+    border-color: var(--orange);
+    color: var(--white);
+    box-shadow: 0 2px 10px rgba(201,74,26,.3);
+  }
+  .pill-opt label:hover { border-color: var(--orange); background: var(--orange-lt); }
+  .pill-opt input:checked + label:hover { background: var(--orange); }
+  .pill-opt .check-icon { font-size: 12px; display: none; }
+  .pill-opt input:checked + label .check-icon { display: inline; }
+
+  /* Drop location — card style */
+  .drop-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .drop-opt input[type="radio"] { position: absolute; opacity: 0; width: 0; height: 0; }
+  .drop-opt label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 14px 10px;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0;
+    text-transform: none;
+    color: var(--muted);
+    background: var(--cream);
+    transition: all .18s;
+    text-align: center;
+  }
+  .drop-opt .di { font-size: 26px; }
+  .drop-opt input:checked + label {
+    background: var(--teal-lt);
+    border-color: var(--teal);
+    color: var(--teal);
+    box-shadow: 0 2px 12px rgba(29,107,122,.18);
+  }
+  .drop-opt label:hover { border-color: var(--teal); }
+
+  /* ── PLAN CARDS ──────────────────────────────────────── */
+  .plan-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .plan-opt { position: relative; }
+  .plan-opt input[type="radio"] { position: absolute; opacity: 0; width: 0; height: 0; }
+  .plan-opt label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 14px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    cursor: pointer;
+    background: var(--cream);
+    transition: all .18s;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  .plan-opt .plan-name { font-size: 13px; font-weight: 600; color: var(--ink); }
+  .plan-opt .plan-desc { font-size: 11px; color: var(--muted); font-weight: 400; }
+  .plan-opt .plan-price { font-size: 15px; font-weight: 700; color: var(--orange); margin-top: 4px; }
+  .plan-opt input:checked + label {
+    background: var(--orange-lt);
+    border-color: var(--orange);
+    box-shadow: 0 2px 12px rgba(201,74,26,.18);
+  }
+  .plan-opt label:hover { border-color: var(--orange); }
+
+  /* ── DAYS PILLS ──────────────────────────────────────── */
+  .days-pill-group {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .day-opt { position: relative; }
+  .day-opt input { position: absolute; opacity: 0; width: 0; height: 0; }
+  .day-opt label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12px 18px;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    cursor: pointer;
+    background: var(--cream);
+    transition: all .18s;
+    letter-spacing: 0;
+    text-transform: none;
+    min-width: 90px;
+  }
+  .day-opt .d-num { font-size: 22px; font-weight: 700; color: var(--ink); font-family: 'Playfair Display', serif; }
+  .day-opt .d-lbl { font-size: 11px; color: var(--muted); font-weight: 500; margin-top: 2px; }
+  .day-opt input:checked + label {
+    background: var(--teal-lt);
+    border-color: var(--teal);
+    box-shadow: 0 2px 12px rgba(29,107,122,.2);
+  }
+  .day-opt .d-num { transition: color .18s; }
+  .day-opt input:checked + label .d-num { color: var(--teal); }
+  .day-opt label:hover { border-color: var(--teal); }
+
+  /* ── SUMMARY BOX ─────────────────────────────────────── */
+  .summary-bar {
+    background: var(--ink);
+    color: var(--white);
+    border-radius: 12px;
+    padding: 18px 22px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .summary-bar .s-label { font-size: 12px; opacity: .65; text-transform: uppercase; letter-spacing: 1px; }
+  .summary-bar .s-val { font-size: 20px; font-weight: 700; color: var(--orange-mid); }
+  .summary-bar .s-note { font-size: 11px; opacity: .5; }
+
+  /* ── SUBMIT BTN ──────────────────────────────────────── */
+  .btn-submit {
+    width: 100%;
+    padding: 18px;
+    background: var(--orange);
+    color: var(--white);
+    border: none;
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    letter-spacing: .5px;
+    cursor: pointer;
+    transition: background .2s, transform .1s, box-shadow .2s;
+    box-shadow: 0 4px 20px rgba(201,74,26,.4);
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-submit:hover { background: #B03A0E; box-shadow: 0 6px 24px rgba(201,74,26,.5); }
+  .btn-submit:active { transform: scale(.985); }
+  .btn-submit:disabled { background: #C4A89A; cursor: not-allowed; box-shadow: none; }
+
+  /* ── SUCCESS STATE ───────────────────────────────────── */
+  .success-screen {
+    display: none;
+    text-align: center;
+    padding: 60px 24px;
+  }
+  .success-screen.show { display: block; }
+  .success-icon { font-size: 64px; margin-bottom: 16px; }
+  .success-screen h2 { font-family: 'Playfair Display', serif; font-size: 28px; color: var(--teal); margin-bottom: 10px; }
+  .success-screen p { color: var(--muted); font-size: 15px; line-height: 1.7; max-width: 400px; margin: 0 auto 24px; }
+  .btn-back {
+    padding: 12px 28px;
+    border: 2px solid var(--orange);
+    border-radius: 50px;
+    background: none;
+    color: var(--orange);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .btn-back:hover { background: var(--orange); color: var(--white); }
+
+  /* ── ADMIN VIEW ──────────────────────────────────────── */
+  .admin-wrap {
+    max-width: 1100px;
+    margin: 28px auto;
+    padding: 0 16px;
+  }
+  .admin-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .admin-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    color: var(--teal);
+  }
+
+  /* Filter bar */
+  .filter-bar {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 20px;
+    margin-bottom: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: flex-end;
+  }
+  .filter-bar .fld { display: flex; flex-direction: column; gap: 5px; min-width: 140px; flex: 1; }
+  .filter-bar label { font-size: 11px; font-weight: 600; letter-spacing: .6px; text-transform: uppercase; color: var(--muted); }
+  .filter-bar select,
+  .filter-bar input[type="text"] {
+    padding: 9px 12px;
+    font-size: 13px;
+    background: var(--cream);
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    min-width: 0;
+  }
+  .btn-filter {
+    padding: 10px 20px;
+    background: var(--teal);
+    color: var(--white);
+    border: none;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    align-self: flex-end;
+    transition: background .2s;
+  }
+  .btn-filter:hover { background: #155A67; }
+  .btn-clear { background: var(--cream); color: var(--muted); border: 1.5px solid var(--border); }
+  .btn-clear:hover { background: var(--cream-dark); }
+
+  /* Stats strip */
+  .stats-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .stat-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    text-align: center;
+  }
+  .stat-card .s-n { font-size: 28px; font-weight: 700; color: var(--orange); font-family: 'Playfair Display', serif; }
+  .stat-card .s-l { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; margin-top: 2px; }
+
+  /* Orders table */
+  .orders-table-wrap {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: auto;
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead th {
+    background: var(--ink);
+    color: var(--white);
+    padding: 12px 14px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .7px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  tbody tr { border-bottom: 1px solid var(--cream-dark); transition: background .15s; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--cream); }
+  td { padding: 12px 14px; color: var(--ink); vertical-align: top; }
+  td.muted { color: var(--muted); }
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 50px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .badge-orange { background: var(--orange-lt); color: var(--orange); }
+  .badge-teal { background: var(--teal-lt); color: var(--teal); }
+  .badge-ink { background: #F0ECE8; color: var(--ink); }
+  .empty-state { text-align: center; padding: 48px 24px; color: var(--muted); }
+  .empty-state .ei { font-size: 40px; margin-bottom: 12px; }
+
+  /* Export btn */
+  .btn-export {
+    padding: 10px 20px;
+    background: var(--green-ok);
+    color: var(--white);
+    border: none;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background .2s;
+  }
+  .btn-export:hover { background: #155E38; }
+
+  /* HOW TO EDIT section */
+  .how-wrap {
+    max-width: 760px;
+    margin: 32px auto;
+    padding: 0 16px;
+  }
+  .how-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .how-card-header {
+    background: var(--teal);
+    color: var(--white);
+    padding: 20px 28px;
+  }
+  .how-card-header h2 { font-family: 'Playfair Display', serif; font-size: 22px; margin-bottom: 4px; }
+  .how-card-header p { font-size: 13px; opacity: .8; }
+  .how-steps { padding: 0; }
+  .how-step {
+    display: grid;
+    grid-template-columns: 52px 1fr;
+    gap: 0;
+    border-bottom: 1px solid var(--cream-dark);
+  }
+  .how-step:last-child { border-bottom: none; }
+  .step-num {
+    background: var(--cream);
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 20px 0 0;
+    font-family: 'Playfair Display', serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--orange);
+    border-right: 1px solid var(--cream-dark);
+  }
+  .step-body { padding: 20px 24px; }
+  .step-body h3 { font-size: 15px; font-weight: 600; color: var(--teal); margin-bottom: 6px; }
+  .step-body p { font-size: 13px; color: var(--muted); line-height: 1.7; }
+  .step-body code {
+    display: inline-block;
+    background: var(--ink);
+    color: #F0B27A;
+    font-size: 12px;
+    padding: 2px 8px;
+    border-radius: 5px;
+    font-family: monospace;
+    margin: 4px 0;
+    word-break: break-all;
+  }
+  .step-body ul { margin: 8px 0 0 14px; }
+  .step-body ul li { font-size: 13px; color: var(--muted); line-height: 1.8; }
+  .notice {
+    margin: 24px 0 0;
+    padding: 16px 20px;
+    background: var(--orange-lt);
+    border-left: 4px solid var(--orange);
+    border-radius: 0 10px 10px 0;
+    font-size: 13px;
+    color: var(--ink);
+    line-height: 1.7;
+  }
+  .notice strong { color: var(--orange); }
+
+  /* Misc */
+  .spinner { display: inline-block; width: 18px; height: 18px; border: 2.5px solid rgba(255,255,255,.4); border-top-color: white; border-radius: 50%; animation: spin .7s linear infinite; vertical-align: middle; margin-right: 8px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="site-header">
+  <span class="peacock">🦚</span>
+  <div class="header-logo">Dwarka<span>DISH</span></div>
+  <div class="header-tag">Real Food &nbsp;·&nbsp; Real Flavour &nbsp;·&nbsp; Real Taste</div>
+</header>
+
+<!-- TABS -->
+<nav class="tabs">
+  <button class="tab-btn active" onclick="showView('order')">📋 Order Form</button>
+  <button class="tab-btn" onclick="showView('admin')">🗂 View Orders</button>
+  <button class="tab-btn" onclick="showView('sql')">🗄 SQL Database</button>
+  <button class="tab-btn" onclick="showView('howto')">✏️ How to Edit</button>
+</nav>
+
+<!-- ══════════════════════════════════════════════════════
+     VIEW 1 — ORDER FORM
+══════════════════════════════════════════════════════ -->
+<div id="view-order" class="view active">
+  <div class="form-wrap">
+
+    <!-- Inline toast confirmation -->
+    <div id="toastMsg" style="display:none;background:#1A7A4A;color:#fff;border-radius:10px;padding:14px 20px;margin-bottom:16px;font-size:15px;font-weight:600;text-align:center;box-shadow:0 4px 18px rgba(26,122,74,.3);transition:opacity .4s;">
+      ✅ Order submitted successfully.
+    </div>
+
+    <!-- THE FORM -->
+    <form id="tiffinForm" novalidate>
+      <div class="form-card">
+
+        <!-- SECTION 1: Personal Details -->
+        <div class="form-section">
+          <div class="section-title">
+            <div class="icon">👤</div>
+            Personal Details
+          </div>
+
+          <div class="field-row two">
+            <div class="field">
+              <label for="firstName">First Name <span class="req">*</span></label>
+              <input type="text" id="firstName" placeholder="Priya" autocomplete="given-name">
+              <span class="err-msg" id="err-firstName">First Name is mandatory.</span>
+            </div>
+            <div class="field">
+              <label for="lastName">Last Name <span class="req">*</span></label>
+              <input type="text" id="lastName" placeholder="Sharma" autocomplete="family-name">
+              <span class="err-msg" id="err-lastName">Last Name is mandatory.</span>
+            </div>
+          </div>
+
+          <div class="field-row two">
+            <div class="field">
+              <label for="phone">Phone / WhatsApp <span class="req">*</span></label>
+              <input type="tel" id="phone" placeholder="416-555-0100" autocomplete="tel">
+              <span class="err-msg" id="err-phone">Phone / WhatsApp No. is mandatory.</span>
+            </div>
+            <div class="field">
+              <label for="email">Email <span class="req">*</span></label>
+              <input type="email" id="email" placeholder="priya@email.com" autocomplete="email">
+              <span class="err-msg" id="err-email">Email is mandatory.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 2: Delivery Address -->
+        <div class="form-section">
+          <div class="section-title">
+            <div class="icon">📍</div>
+            Delivery Address
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="address">Street Address <span class="req">*</span></label>
+              <input type="text" id="address" placeholder="123 Hurontario St, Unit 4B" autocomplete="street-address">
+              <span class="err-msg" id="err-address">Street Address is mandatory.</span>
+            </div>
+          </div>
+
+          <div class="field-row two">
+            <div class="field">
+              <label for="city">City <span class="req">*</span></label>
+              <select id="city">
+                <option value="">— Select City —</option>
+                <option>Mississauga</option>
+                <option>Brampton</option>
+                <option>Scarborough</option>
+                <option>North York</option>
+                <option>Etobicoke</option>
+                <option>Toronto (Downtown)</option>
+                <option>Markham</option>
+                <option>Vaughan</option>
+                <option>Ajax</option>
+                <option>Pickering</option>
+                <option>Oakville</option>
+                <option>Burlington</option>
+                <option>Other (see Notes)</option>
+              </select>
+              <span class="err-msg" id="err-city">City is mandatory.</span>
+            </div>
+            <div class="field">
+              <label for="postalCode">Postal Code <span class="req">*</span></label>
+              <input type="text" id="postalCode" placeholder="L5B 2T4" maxlength="7" autocomplete="postal-code">
+              <span class="err-msg" id="err-postalCode">Postal Code is mandatory.</span>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="buzzer">Buzzer / Unit / Suite # (if applicable)</label>
+              <input type="text" id="buzzer" placeholder="Unit 812 / Buzzer 0812">
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 3: Drop-off Location -->
+        <div class="form-section">
+          <div class="section-title">
+            <div class="icon">🚪</div>
+            Drop-off Location <span style="font-size:12px;color:var(--muted);font-family:'DM Sans',sans-serif;font-weight:400;margin-left:4px;">Where should we leave your tiffin?</span>
+          </div>
+
+          <div class="drop-grid" id="dropGrid">
+            <div class="drop-opt">
+              <input type="radio" name="dropoff" id="drop-door" value="Front Door" checked>
+              <label for="drop-door"><span class="di">🚪</span>Front Door</label>
+            </div>
+            <div class="drop-opt">
+              <input type="radio" name="dropoff" id="drop-concierge" value="Concierge / Lobby">
+              <label for="drop-concierge"><span class="di">🛎</span>Concierge / Lobby</label>
+            </div>
+            <div class="drop-opt">
+              <input type="radio" name="dropoff" id="drop-back" value="Back Door">
+              <label for="drop-back"><span class="di">🔙</span>Back Door</label>
+            </div>
+            <div class="drop-opt">
+              <input type="radio" name="dropoff" id="drop-basement" value="Basement / Side Entrance">
+              <label for="drop-basement"><span class="di">🏚</span>Basement Entry</label>
+            </div>
+            <div class="drop-opt">
+              <input type="radio" name="dropoff" id="drop-office" value="Office / Workplace">
+              <label for="drop-office"><span class="di">🏢</span>Office / Work</label>
+            </div>
+            <div class="drop-opt">
+              <input type="radio" name="dropoff" id="drop-other" value="Other (see Notes)">
+              <label for="drop-other"><span class="di">📝</span>Other (Notes)</label>
+            </div>
+          </div>
+          <span class="err-msg" id="err-dropoff">Please select a drop-off location.</span>
+        </div>
+
+        <!-- SECTION 4: Meal Plan -->
+        <div class="form-section">
+          <div class="section-title">
+            <div class="icon">🍱</div>
+            Choose Your Meal Plan <span class="req" style="font-size:14px;">*</span>
+          </div>
+
+          <div class="plan-grid">
+            <div class="plan-opt">
+              <input type="radio" name="mealPlan" id="plan-basic" value="Basic">
+              <label for="plan-basic">
+                <span class="plan-name">Basic</span>
+                <span class="plan-desc">Entry-level plan</span>
+              </label>
+            </div>
+            <div class="plan-opt">
+              <input type="radio" name="mealPlan" id="plan-standard" value="Standard">
+              <label for="plan-standard">
+                <span class="plan-name">Standard</span>
+                <span class="plan-desc">Most popular choice</span>
+              </label>
+            </div>
+            <div class="plan-opt">
+              <input type="radio" name="mealPlan" id="plan-deluxe" value="Deluxe">
+              <label for="plan-deluxe">
+                <span class="plan-name">Deluxe</span>
+                <span class="plan-desc">Enhanced variety</span>
+              </label>
+            </div>
+            <div class="plan-opt">
+              <input type="radio" name="mealPlan" id="plan-premium" value="Premium">
+              <label for="plan-premium">
+                <span class="plan-name">Premium</span>
+                <span class="plan-desc">Full experience</span>
+              </label>
+            </div>
+          </div>
+          <span class="err-msg" id="err-mealPlan">Please select a meal plan.</span>
+        </div>
+
+        <!-- SECTION 5: Days Per Week -->
+        <div class="form-section">
+          <div class="section-title">
+            <div class="icon">📅</div>
+            Days Per Week <span class="req" style="font-size:14px;">*</span>
+          </div>
+
+          <div class="days-pill-group">
+            <div class="day-opt">
+              <input type="radio" name="daysPerWeek" id="days-5" value="5 Days (Mon–Fri)">
+              <label for="days-5">
+                <span class="d-num">5</span>
+                <span class="d-lbl">Mon – Fri</span>
+              </label>
+            </div>
+            <div class="day-opt">
+              <input type="radio" name="daysPerWeek" id="days-6" value="6 Days (Mon–Sat)">
+              <label for="days-6">
+                <span class="d-num">6</span>
+                <span class="d-lbl">Mon – Sat</span>
+              </label>
+            </div>
+            <div class="day-opt">
+              <input type="radio" name="daysPerWeek" id="days-7" value="7 Days (Full Week)">
+              <label for="days-7">
+                <span class="d-num">7</span>
+                <span class="d-lbl">Full Week</span>
+              </label>
+            </div>
+          </div>
+          <span class="err-msg" id="err-daysPerWeek">Please select how many days per week.</span>
+        </div>
+
+        <!-- SECTION 6: Dietary / Allergies / Notes -->
+        <div class="form-section">
+          <div class="section-title">
+            <div class="icon">⚕️</div>
+            Allergies, Dietary Restrictions & Notes
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="dietary">Allergies &amp; Dietary Restrictions</label>
+              <textarea id="dietary" placeholder="e.g. Severe peanut allergy — please ensure nut-free prep. Vegetarian. No onion or garlic. Dairy-free."></textarea>
+            </div>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="notes">Additional Notes <span style="font-weight:400;text-transform:none;font-size:11px;color:var(--muted);">— delivery instructions, start date, preferences</span></label>
+              <textarea id="notes" placeholder="e.g. Start delivery from April 7. Leave at door if no answer. Prefer less oil in sabzi."></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 7: How did you hear -->
+        <div class="form-section">
+          <div class="section-title">
+            <div class="icon">💬</div>
+            How Did You Hear About Us?
+          </div>
+          <div class="pill-group">
+            <div class="pill-opt">
+              <input type="radio" name="referral" id="ref-friend" value="Friend / Family">
+              <label for="ref-friend">Friend / Family</label>
+            </div>
+            <div class="pill-opt">
+              <input type="radio" name="referral" id="ref-instagram" value="Instagram">
+              <label for="ref-instagram">Instagram</label>
+            </div>
+            <div class="pill-opt">
+              <input type="radio" name="referral" id="ref-whatsapp" value="WhatsApp">
+              <label for="ref-whatsapp">WhatsApp</label>
+            </div>
+            <div class="pill-opt">
+              <input type="radio" name="referral" id="ref-google" value="Google Search">
+              <label for="ref-google">Google Search</label>
+            </div>
+            <div class="pill-opt">
+              <input type="radio" name="referral" id="ref-flyer" value="Flyer / Poster">
+              <label for="ref-flyer">Flyer / Poster</label>
+            </div>
+            <div class="pill-opt">
+              <input type="radio" name="referral" id="ref-temple" value="Temple / Community">
+              <label for="ref-temple">Temple / Community</label>
+            </div>
+            <div class="pill-opt">
+              <input type="radio" name="referral" id="ref-other" value="Other">
+              <label for="ref-other">Other</label>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUMMARY + SUBMIT -->
+        <div class="form-section" style="border-bottom:none;">
+          <div class="summary-bar" id="summaryBar" style="display:none;">
+            <div>
+              <div class="s-label">Selected Plan</div>
+              <div class="s-val" id="sumPlan">—</div>
+            </div>
+            <div>
+              <div class="s-label">Days / Week</div>
+              <div class="s-val" id="sumDays">—</div>
+            </div>
+            <div>
+              <div class="s-label">Drop-off</div>
+              <div class="s-val" id="sumDrop">—</div>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-submit" id="submitBtn">
+            🍱 Submit My Tiffin Order
+          </button>
+          <p style="text-align:center;font-size:12px;color:var(--muted);margin-top:12px;">We'll confirm by WhatsApp or phone within 24 hours. No payment collected here.</p>
+        </div>
+
+      </div><!-- /form-card -->
+    </form>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     VIEW 2 — ADMIN / ORDERS
+══════════════════════════════════════════════════════ -->
+<div id="view-admin" class="view">
+  <div class="admin-wrap">
+
+    <div class="admin-header">
+      <div>
+        <div class="admin-title">🗂 Order Dashboard</div>
+        <div style="font-size:13px;color:var(--muted);margin-top:2px;">All tiffin orders collected on this device</div>
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button class="btn-export" onclick="exportCSV()">⬇ Export CSV</button>
+        <button class="btn-filter btn-clear" onclick="clearAllOrders()" style="padding:10px 16px;">🗑 Clear All</button>
+      </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="stats-strip" id="statsStrip"></div>
+
+    <!-- Filters -->
+    <div class="filter-bar">
+      <div class="fld">
+        <label>Search Name / Phone</label>
+        <input type="text" id="fSearch" placeholder="Search...">
+      </div>
+      <div class="fld">
+        <label>City</label>
+        <select id="fCity">
+          <option value="">All Cities</option>
+          <option>Mississauga</option>
+          <option>Brampton</option>
+          <option>Scarborough</option>
+          <option>North York</option>
+          <option>Etobicoke</option>
+          <option>Toronto (Downtown)</option>
+          <option>Markham</option>
+          <option>Vaughan</option>
+          <option>Other (see Notes)</option>
+        </select>
+      </div>
+      <div class="fld">
+        <label>Meal Plan</label>
+        <select id="fPlan">
+          <option value="">All Plans</option>
+          <option value="Basic">Basic</option>
+          <option value="Standard">Standard</option>
+          <option value="Full Week">Full Week</option>
+          <option value="Family Plan">Family Plan</option>
+          <option value="A La Carte">A La Carte</option>
+          <option value="Corporate">Corporate</option>
+        </select>
+      </div>
+      <div class="fld">
+        <label>Days / Week</label>
+        <select id="fDays">
+          <option value="">All</option>
+          <option value="5">5 Days</option>
+          <option value="6">6 Days</option>
+          <option value="7">7 Days</option>
+        </select>
+      </div>
+      <div class="fld">
+        <label>Drop-off</label>
+        <select id="fDrop">
+          <option value="">All</option>
+          <option value="Front Door">Front Door</option>
+          <option value="Concierge">Concierge / Lobby</option>
+          <option value="Back Door">Back Door</option>
+          <option value="Basement">Basement Entry</option>
+          <option value="Office">Office / Work</option>
+        </select>
+      </div>
+      <button class="btn-filter" onclick="renderOrders()">Filter</button>
+      <button class="btn-filter btn-clear" onclick="resetFilters()">Clear</button>
+    </div>
+
+    <!-- Table -->
+    <div class="orders-table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Date</th>
+            <th>Name</th>
+            <th>Phone</th>
+            <th>City</th>
+            <th>Plan</th>
+            <th>Days</th>
+            <th>Drop-off</th>
+            <th>Allergies / Dietary</th>
+            <th>Notes</th>
+          </tr>
+        </thead>
+        <tbody id="ordersBody"></tbody>
+      </table>
+      <div class="empty-state" id="emptyState">
+        <div class="ei">🍱</div>
+        <div style="font-weight:600;margin-bottom:6px;">No orders yet</div>
+        <div style="font-size:13px;">Orders submitted via the Order Form tab will appear here.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     VIEW 3 — HOW TO EDIT
+══════════════════════════════════════════════════════ -->
+<div id="view-howto" class="view">
+  <div class="how-wrap">
+    <div class="how-card">
+      <div class="how-card-header">
+        <h2>✏️ How to Edit This Form</h2>
+        <p>Step-by-step guide — no coding experience needed for most edits</p>
+      </div>
+      <div class="how-steps">
+
+        <div class="how-step">
+          <div class="step-num">1</div>
+          <div class="step-body">
+            <h3>Open the HTML file in a text editor</h3>
+            <p>Right-click <code>dwarka_dish_order_form.html</code> → Open With → <strong>Notepad</strong> (Windows), <strong>TextEdit</strong> (Mac), or ideally <strong>VS Code</strong> (free, download at code.visualstudio.com). VS Code highlights code in colour, making edits much easier.</p>
+          </div>
+        </div>
+
+        <div class="how-step">
+          <div class="step-num">2</div>
+          <div class="step-body">
+            <h3>Change the prices or plan names</h3>
+            <p>Search (Ctrl+F / Cmd+F) for the plan name, e.g. <code>~$195/mo</code> and change the number. Plan names are in the <code>plan-name</code> span, descriptions in <code>plan-desc</code>, prices in <code>plan-price</code>. Example:</p>
+            <code>&lt;span class="plan-price"&gt;~$195/mo&lt;/span&gt;</code>
+            <p style="margin-top:6px;">Change the number inside to update the displayed price.</p>
+          </div>
+        </div>
+
+        <div class="how-step">
+          <div class="step-num">3</div>
+          <div class="step-body">
+            <h3>Add or remove a city from the dropdown</h3>
+            <p>Search for <code>id="city"</code> to find the city dropdown. Add a new city by copying any <code>&lt;option&gt;</code> line:</p>
+            <code>&lt;option&gt;Hamilton&lt;/option&gt;</code>
+            <p style="margin-top:6px;">To remove a city, delete the entire <code>&lt;option&gt;...&lt;/option&gt;</code> line. Do the same for the city filter in the admin section (<code>id="fCity"</code>).</p>
+          </div>
+        </div>
+
+        <div class="how-step">
+          <div class="step-num">4</div>
+          <div class="step-body">
+            <h3>Add a new dietary option (checkbox)</h3>
+            <p>Find the dietary checkboxes section (search for <code>id="diet-veg"</code>). Copy any pill-opt block and change the <code>id</code>, <code>value</code>, and label text:</p>
+            <code>&lt;input type="checkbox" name="dietary" id="diet-egg" value="Egg-Free"&gt;</code><br>
+            <code>&lt;label for="diet-egg"&gt;&lt;span class="check-icon"&gt;✓&lt;/span&gt; Egg-Free&lt;/label&gt;</code>
+          </div>
+        </div>
+
+        <div class="how-step">
+          <div class="step-num">5</div>
+          <div class="step-body">
+            <h3>Add a new drop-off location</h3>
+            <p>Find <code>id="dropGrid"</code>. Copy any <code>.drop-opt</code> block, update the <code>id</code>, <code>value</code>, emoji <code>.di</code> span, and label text. The grid auto-adjusts.</p>
+          </div>
+        </div>
+
+        <div class="how-step">
+          <div class="step-num">6</div>
+          <div class="step-body">
+            <h3>Change the brand colors</h3>
+            <p>All colors are defined as CSS variables at the top of the file in the <code>:root { }</code> block (search for <code>--orange:</code>). Change the hex values there and the entire form updates automatically:</p>
+            <ul>
+              <li><code>--orange: #C94A1A</code> — primary brand / button color</li>
+              <li><code>--teal: #1D6B7A</code> — section headings / accent</li>
+              <li><code>--cream: #FBF7F2</code> — background</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="how-step">
+          <div class="step-num">7</div>
+          <div class="step-body">
+            <h3>Connect to Google Sheets (for cloud responses)</h3>
+            <p>This form currently saves orders in your browser (localStorage). To collect orders to a Google Sheet instead:</p>
+            <ul>
+              <li>Create a Google Form with the same fields → get its pre-filled URL</li>
+              <li>OR create a Google Apps Script Web App (free) and paste the URL into <code>GOOGLE_SCRIPT_URL</code> at the top of the JS section</li>
+              <li>Search for <code>GOOGLE_SCRIPT_URL</code> in this file — there is a placeholder already there for you</li>
+              <li>When a URL is pasted there, the form will POST to Google Sheets on every submission automatically</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="how-step">
+          <div class="step-num">8</div>
+          <div class="step-body">
+            <h3>Host this form for free (online access)</h3>
+            <p>Options to host this single HTML file for free — no server needed:</p>
+            <ul>
+              <li><strong>Google Drive:</strong> Upload the .html file → Right-click → Share → Anyone with link → Open link → adds to Google Sites or use the direct drive preview link</li>
+              <li><strong>GitHub Pages (free):</strong> Create a free GitHub account → New repository → Upload file → Settings → Pages → Enable → Your form is live at <code>yourusername.github.io/repo-name</code></li>
+              <li><strong>Netlify Drop (easiest):</strong> Go to netlify.com/drop → drag and drop your .html file → instantly live at a free URL</li>
+              <li><strong>Tiiny.host:</strong> Go to tiiny.host → upload file → get a shareable link in 30 seconds (free tier available)</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="how-step">
+          <div class="step-num">9</div>
+          <div class="step-body">
+            <h3>Add a new form field (advanced)</h3>
+            <p>To add a completely new field (e.g. "Preferred Delivery Time"), copy any existing <code>.field</code> block from another section, change the <code>id</code>, <code>label</code> text, and <code>placeholder</code>. Then add it to the data collection in the JS section: find <code>const order = {</code> and add:</p>
+            <code>preferredTime: document.getElementById('preferredTime').value,</code>
+          </div>
+        </div>
+
+        <div class="how-step">
+          <div class="step-num">10</div>
+          <div class="step-body">
+            <h3>Always test after editing</h3>
+            <p>After any change, save the file and open it in Chrome or Firefox by double-clicking it. Fill out the form and submit a test order — check that it appears in the "View Orders" tab. Use Ctrl+Z to undo if something breaks.</p>
+          </div>
+        </div>
+
+      </div><!-- /how-steps -->
+
+      <div style="padding:0 28px 28px;">
+        <div class="notice">
+          <strong>💡 Pro Tip:</strong> This form stores orders in your browser's localStorage — meaning they persist if you reopen the same file on the same computer/browser, but do NOT sync across devices. To collect orders from customers anywhere, host the file online (Step 8) and connect Google Sheets (Step 7). For a fully cloud-synced solution, consider using <strong>Google Forms</strong> for data collection and embedding it in a website, with this file as your design reference.
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════════════════ -->
+<script>
+// ── CONFIG ────────────────────────────────────────────
+// Paste your Google Apps Script Web App URL here to send
+// orders to Google Sheets automatically:
+const GOOGLE_SCRIPT_URL = "";  // e.g. "https://script.google.com/macros/s/YOUR_ID/exec"
+
+// ── STORAGE ───────────────────────────────────────────
+function getOrders() {
+  try { return JSON.parse(localStorage.getItem('dwarkaDishOrders') || '[]'); } catch { return []; }
+}
+function saveOrders(orders) {
+  localStorage.setItem('dwarkaDishOrders', JSON.stringify(orders));
+}
+
+// ── TAB NAVIGATION ────────────────────────────────────
+function showView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  event.currentTarget.classList.add('active');
+  if (name === 'admin') renderOrders();
+  if (name === 'sql') refreshSQLView();
+}
+
+// ── LIVE SUMMARY BAR ──────────────────────────────────
+function updateSummary() {
+  const plan = document.querySelector('input[name="mealPlan"]:checked');
+  const days = document.querySelector('input[name="daysPerWeek"]:checked');
+  const drop = document.querySelector('input[name="dropoff"]:checked');
+  const bar = document.getElementById('summaryBar');
+
+  if (plan || days || drop) {
+    bar.style.display = 'flex';
+    document.getElementById('sumPlan').textContent = plan ? plan.value.split(' — ')[0] : '—';
+    document.getElementById('sumDays').textContent = days ? days.value.split(' ')[0] : '—';
+    document.getElementById('sumDrop').textContent = drop ? drop.value.split(' /')[0] : '—';
+  }
+}
+
+document.querySelectorAll('input[name="mealPlan"], input[name="daysPerWeek"], input[name="dropoff"]')
+  .forEach(el => el.addEventListener('change', updateSummary));
+
+// ── VALIDATION ────────────────────────────────────────
+function validateField(id, condition, errId) {
+  const el = document.getElementById(id);
+  const err = document.getElementById('err-' + errId || errId);
+  if (!condition) {
+    el.classList.add('err');
+    if (err) err.classList.add('show');
+    return false;
+  }
+  el.classList.remove('err');
+  if (err) err.classList.remove('show');
+  return true;
+}
+
+function clearErr(id, errId) {
+  const el = document.getElementById(id);
+  if (el) { el.classList.remove('err'); }
+  const err = document.getElementById('err-' + (errId || id));
+  if (err) err.classList.remove('show');
+}
+
+['firstName','lastName','phone','email','address','city','postalCode'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener('input', () => clearErr(id));
+});
+
+// ── FORM SUBMIT ───────────────────────────────────────
+document.getElementById('tiffinForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+
+  let valid = true;
+
+  const v = (id, cond) => { if (!validateField(id, cond, id)) valid = false; };
+
+  v('firstName', document.getElementById('firstName').value.trim().length > 1);
+  v('lastName',  document.getElementById('lastName').value.trim().length > 1);
+
+  const phone = document.getElementById('phone').value.trim();
+  v('phone', /^[\d\s\-\+\(\)]{7,}$/.test(phone));
+
+  const email = document.getElementById('email').value.trim();
+  v('email', /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email));
+
+  v('address',    document.getElementById('address').value.trim().length > 3);
+  v('city',       document.getElementById('city').value !== '');
+  v('postalCode', document.getElementById('postalCode').value.trim().length >= 6);
+  // Radio validations
+  const mealPlan = document.querySelector('input[name="mealPlan"]:checked');
+  if (!mealPlan) { valid = false; document.getElementById('err-mealPlan').classList.add('show'); document.getElementById('err-mealPlan').textContent = 'Meal Plan is mandatory.'; }
+  else document.getElementById('err-mealPlan').classList.remove('show');
+
+  const daysPerWeek = document.querySelector('input[name="daysPerWeek"]:checked');
+  if (!daysPerWeek) { valid = false; document.getElementById('err-daysPerWeek').classList.add('show'); document.getElementById('err-daysPerWeek').textContent = 'Days per Week is mandatory.'; }
+  else document.getElementById('err-daysPerWeek').classList.remove('show');
+
+  if (!valid) {
+    const firstErr = document.querySelector('.err, .err-msg.show');
+    if (firstErr) firstErr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+
+  const dropoff = document.querySelector('input[name="dropoff"]:checked');
+  const referral = document.querySelector('input[name="referral"]:checked');
+
+  const order = {
+    id: Date.now(),
+    submittedAt: new Date().toLocaleString('en-CA'),
+    firstName:   document.getElementById('firstName').value.trim(),
+    lastName:    document.getElementById('lastName').value.trim(),
+    phone:       document.getElementById('phone').value.trim(),
+    email:       document.getElementById('email').value.trim(),
+    address:     document.getElementById('address').value.trim(),
+    city:        document.getElementById('city').value,
+    postalCode:  document.getElementById('postalCode').value.trim().toUpperCase(),
+    buzzer:      document.getElementById('buzzer').value.trim(),
+    dropoff:     dropoff ? dropoff.value : 'Front Door',
+    mealPlan:    mealPlan.value,
+    daysPerWeek: daysPerWeek.value,
+    dietary:     document.getElementById('dietary').value.trim() || 'None specified',
+    notes:       document.getElementById('notes').value.trim(),
+    referral:    referral ? referral.value : 'Not specified',
+  };
+
+  // Save locally
+  const orders = getOrders();
+  orders.unshift(order);
+  saveOrders(orders);
+
+  // Send to Google Sheets if configured
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>Submitting...';
+
+  if (GOOGLE_SCRIPT_URL) {
+    try {
+      await fetch(GOOGLE_SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(order)
+      });
+    } catch (err) {
+      console.warn('Google Sheets sync failed:', err);
+    }
+  }
+
+  // Insert into SQL
+  insertSQL(order);
+
+  // Show inline toast
+  btn.disabled = false;
+  btn.innerHTML = '🍱 Submit My Tiffin Order';
+  const toast = document.getElementById('toastMsg');
+  toast.style.display = 'block';
+  toast.style.opacity = '1';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  setTimeout(() => {
+    toast.style.opacity = '0';
+    setTimeout(() => { toast.style.display = 'none'; }, 400);
+  }, 5000);
+
+  // Clear all fields
+  document.getElementById('tiffinForm').reset();
+  document.getElementById('summaryBar').style.display = 'none';
+  document.querySelectorAll('.err').forEach(el => el.classList.remove('err'));
+  document.querySelectorAll('.err-msg').forEach(el => el.classList.remove('show'));
+});
+
+function resetForm() {
+  document.getElementById('tiffinForm').reset();
+  document.getElementById('summaryBar').style.display = 'none';
+  document.querySelectorAll('.err').forEach(el => el.classList.remove('err'));
+  document.querySelectorAll('.err-msg').forEach(el => el.classList.remove('show'));
+}
+
+// ── ADMIN / ORDERS ────────────────────────────────────
+function renderOrders() {
+  const orders = getOrders();
+  const search = document.getElementById('fSearch').value.toLowerCase();
+  const fCity  = document.getElementById('fCity').value;
+  const fPlan  = document.getElementById('fPlan').value;
+  const fDays  = document.getElementById('fDays').value;
+  const fDrop  = document.getElementById('fDrop').value;
+
+  let filtered = orders.filter(o => {
+    const name = (o.firstName + ' ' + o.lastName).toLowerCase();
+    const phone = (o.phone || '').toLowerCase();
+    if (search && !name.includes(search) && !phone.includes(search) && !(o.email||'').toLowerCase().includes(search)) return false;
+    if (fCity && o.city !== fCity) return false;
+    if (fPlan && !o.mealPlan.includes(fPlan)) return false;
+    if (fDays && !o.daysPerWeek.startsWith(fDays)) return false;
+    if (fDrop && !o.dropoff.includes(fDrop.split('/')[0].trim())) return false;
+    return true;
+  });
+
+  // Stats
+  const strip = document.getElementById('statsStrip');
+  const planCounts = {};
+  const cityCounts = {};
+  orders.forEach(o => {
+    const p = o.mealPlan.split(' — ')[0].split(' /')[0];
+    planCounts[p] = (planCounts[p] || 0) + 1;
+    cityCounts[o.city] = (cityCounts[o.city] || 0) + 1;
+  });
+  const topCity = Object.entries(cityCounts).sort((a,b) => b[1]-a[1])[0];
+  const topPlan = Object.entries(planCounts).sort((a,b) => b[1]-a[1])[0];
+
+  strip.innerHTML = `
+    <div class="stat-card"><div class="s-n">${orders.length}</div><div class="s-l">Total Orders</div></div>
+    <div class="stat-card"><div class="s-n">${filtered.length}</div><div class="s-l">Filtered</div></div>
+    <div class="stat-card"><div class="s-n">${topCity ? topCity[0].split(' ')[0] : '—'}</div><div class="s-l">Top City</div></div>
+    <div class="stat-card"><div class="s-n">${topPlan ? topPlan[0].split(' ')[0] : '—'}</div><div class="s-l">Top Plan</div></div>
+    <div class="stat-card"><div class="s-n">${orders.filter(o=>o.daysPerWeek&&o.daysPerWeek.startsWith('7')).length}</div><div class="s-l">Full Week</div></div>
+  `;
+
+  const body = document.getElementById('ordersBody');
+  const empty = document.getElementById('emptyState');
+
+  if (filtered.length === 0) {
+    body.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+
+  body.innerHTML = filtered.map((o, i) => `
+    <tr>
+      <td class="muted">${i + 1}</td>
+      <td class="muted" style="white-space:nowrap;font-size:12px;">${o.submittedAt}</td>
+      <td><strong>${o.firstName} ${o.lastName}</strong><br><span style="font-size:12px;color:var(--muted);">${o.email}</span></td>
+      <td style="white-space:nowrap;">${o.phone}</td>
+      <td><span class="badge badge-ink">${o.city}</span><br><span style="font-size:11px;color:var(--muted);">${o.postalCode}</span></td>
+      <td><span class="badge badge-orange">${o.mealPlan.split(' — ')[0]}</span></td>
+      <td><span class="badge badge-teal">${o.daysPerWeek.split(' ')[0]} days</span></td>
+      <td style="font-size:12px;">${o.dropoff}</td>
+      <td style="font-size:12px;max-width:160px;word-break:break-word;">${o.dietary || '—'}</td>
+      <td style="font-size:12px;max-width:180px;word-break:break-word;color:var(--muted);">${o.notes || '—'}</td>
+    </tr>
+  `).join('');
+}
+
+function resetFilters() {
+  ['fSearch'].forEach(id => document.getElementById(id).value = '');
+  ['fCity','fPlan','fDays','fDrop'].forEach(id => document.getElementById(id).value = '');
+  renderOrders();
+}
+
+function clearAllOrders() {
+  if (confirm('Delete ALL orders? This cannot be undone.')) {
+    localStorage.removeItem('dwarkaDishOrders');
+    renderOrders();
+  }
+}
+
+// ── EXPORT CSV ────────────────────────────────────────
+function exportCSV() {
+  const orders = getOrders();
+  if (orders.length === 0) { alert('No orders to export.'); return; }
+
+  const headers = ['#','Date','First Name','Last Name','Phone','Email','Address','City','Postal Code','Buzzer','Drop-off','Meal Plan','Days/Week','Allergies & Dietary','Notes','Referral'];
+  const rows = orders.map((o, i) => [
+    i+1, o.submittedAt, o.firstName, o.lastName, o.phone, o.email,
+    o.address, o.city, o.postalCode, o.buzzer || '',
+    o.dropoff, o.mealPlan, o.daysPerWeek, o.dietary,
+    (o.notes || '').replace(/"/g, '""'), o.referral
+  ]);
+
+  const csv = [headers, ...rows].map(r => r.map(c => `"${c}"`).join(',')).join('\n');
+  const blob = new Blob([csv], { type: 'text/csv' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `dwarka_dish_orders_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+
+</script>
+
+<!-- ══════════════════════════════════════════════════════
+     VIEW 4 — SQL DATABASE
+══════════════════════════════════════════════════════ -->
+<div id="view-sql" class="view">
+  <div class="admin-wrap">
+    <div class="admin-header">
+      <div>
+        <div class="admin-title">🗄 SQL Database — tiffin_orders</div>
+        <div style="font-size:13px;color:var(--muted);margin-top:2px;">Live in-browser SQLite via sql.js &nbsp;·&nbsp; Mirrors every form submission in real time</div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button class="btn-export" onclick="demoSubmit()" style="background:var(--teal);">🧪 Run Demo Submission</button>
+        <button class="btn-export" onclick="exportSQLDump()">⬇ Export SQL Dump</button>
+        <button class="btn-filter btn-clear" onclick="clearSQLDB()" style="padding:10px 16px;">🗑 Clear DB</button>
+      </div>
+    </div>
+
+    <!-- Schema card -->
+    <div style="background:var(--ink);border-radius:12px;padding:18px 22px;margin-bottom:18px;font-family:monospace;font-size:12px;line-height:1.9;color:#A8D8A8;overflow-x:auto;">
+      <span style="color:#F0B27A;font-weight:700;">CREATE TABLE</span> <span style="color:#7EC8E3;">tiffin_orders</span> (<br>
+      &nbsp;&nbsp;<span style="color:#FFD580;">sr_no</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;INTEGER PRIMARY KEY AUTOINCREMENT,<br>
+      &nbsp;&nbsp;<span style="color:#FFD580;">submitted_at</span> &nbsp;&nbsp;&nbsp;DATETIME NOT NULL,<br>
+      &nbsp;&nbsp;<span style="color:#FFD580;">full_name</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;VARCHAR(120) NOT NULL,<br>
+      &nbsp;&nbsp;<span style="color:#FFD580;">email</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;VARCHAR(120) NOT NULL,<br>
+      &nbsp;&nbsp;<span style="color:#FFD580;">phone</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;VARCHAR(30) NOT NULL,<br>
+      &nbsp;&nbsp;<span style="color:#FFD580;">street_address</span> VARCHAR(200) NOT NULL,<br>
+      &nbsp;&nbsp;<span style="color:#FFD580;">city</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;VARCHAR(80) NOT NULL,<br>
+      &nbsp;&nbsp;<span style="color:#FFD580;">postal_code</span> &nbsp;&nbsp;&nbsp;VARCHAR(10) NOT NULL,<br>
+      &nbsp;&nbsp;<span style="color:#FFD580;">unit_suite</span> &nbsp;&nbsp;&nbsp;&nbsp;VARCHAR(40),<br>
+      &nbsp;&nbsp;<span style="color:#FFD580;">dropoff_location</span> VARCHAR(60),<br>
+      &nbsp;&nbsp;<span style="color:#FFD580;">meal_plan</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;VARCHAR(40) NOT NULL,<br>
+      &nbsp;&nbsp;<span style="color:#FFD580;">days_per_week</span> &nbsp;VARCHAR(30) NOT NULL,<br>
+      &nbsp;&nbsp;<span style="color:#FFD580;">allergies</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TEXT,<br>
+      &nbsp;&nbsp;<span style="color:#FFD580;">notes</span> &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;TEXT<br>
+      );
+    </div>
+
+    <!-- Live query runner -->
+    <div style="background:var(--white);border:1px solid var(--border);border-radius:12px;padding:16px 20px;margin-bottom:18px;">
+      <div style="font-size:12px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;">Run SQL Query</div>
+      <div style="display:flex;gap:10px;align-items:flex-start;">
+        <textarea id="sqlQuery" style="flex:1;min-height:60px;font-family:monospace;font-size:13px;background:var(--ink);color:#A8D8A8;border:1px solid #444;border-radius:8px;padding:10px 12px;resize:vertical;" placeholder="SELECT * FROM tiffin_orders ORDER BY sr_no DESC;">SELECT * FROM tiffin_orders ORDER BY sr_no DESC;</textarea>
+        <button class="btn-filter" onclick="runQuery()" style="align-self:flex-start;white-space:nowrap;">▶ Run</button>
+      </div>
+      <div id="queryError" style="display:none;margin-top:8px;color:var(--red-err);font-size:13px;font-family:monospace;"></div>
+    </div>
+
+    <!-- SQL stats -->
+    <div class="stats-strip" id="sqlStatsStrip">
+      <div class="stat-card"><div class="s-n" id="sql-total">0</div><div class="s-l">Total Rows</div></div>
+      <div class="stat-card"><div class="s-n" id="sql-today">0</div><div class="s-l">Today</div></div>
+      <div class="stat-card"><div class="s-n" id="sql-top-plan">—</div><div class="s-l">Top Plan</div></div>
+      <div class="stat-card"><div class="s-n" id="sql-top-city">—</div><div class="s-l">Top City</div></div>
+    </div>
+
+    <!-- Results table -->
+    <div class="orders-table-wrap" id="sqlResultsWrap">
+      <table id="sqlResultsTable">
+        <thead id="sqlResultsHead"></thead>
+        <tbody id="sqlResultsBody"></tbody>
+      </table>
+      <div class="empty-state" id="sqlEmpty">
+        <div class="ei">🗄</div>
+        <div style="font-weight:600;margin-bottom:6px;">No records yet</div>
+        <div style="font-size:13px;">Submit an order or click <strong>Run Demo Submission</strong> to populate the database.</div>
+      </div>
+    </div>
+
+    <!-- Last INSERT statement -->
+    <div id="lastInsertWrap" style="display:none;margin-top:16px;">
+      <div style="font-size:12px;font-weight:600;letter-spacing:.6px;text-transform:uppercase;color:var(--muted);margin-bottom:8px;">Last Executed INSERT Statement</div>
+      <pre id="lastInsertSQL" style="background:var(--ink);color:#FFD580;font-size:12px;padding:14px 18px;border-radius:10px;overflow-x:auto;line-height:1.8;white-space:pre-wrap;word-break:break-all;"></pre>
+    </div>
+
+  </div>
+</div>
+
+<script>
+
+// ── SQL DATABASE (sql.js in-browser SQLite) ───────────
+let db = null;
+let sqlReady = false;
+
+// Load sql.js from CDN
+const sqlScript = document.createElement('script');
+sqlScript.src = 'https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.2/sql-wasm.js';
+sqlScript.onload = function() {
+  initSQLJS({ locateFile: f => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.2/${f}` }).then(SQL => {
+    db = new SQL.Database();
+    db.run(`CREATE TABLE IF NOT EXISTS tiffin_orders (
+      sr_no            INTEGER PRIMARY KEY AUTOINCREMENT,
+      submitted_at     DATETIME NOT NULL,
+      full_name        VARCHAR(120) NOT NULL,
+      email            VARCHAR(120) NOT NULL,
+      phone            VARCHAR(30) NOT NULL,
+      street_address   VARCHAR(200) NOT NULL,
+      city             VARCHAR(80) NOT NULL,
+      postal_code      VARCHAR(10) NOT NULL,
+      unit_suite       VARCHAR(40),
+      dropoff_location VARCHAR(60),
+      meal_plan        VARCHAR(40) NOT NULL,
+      days_per_week    VARCHAR(30) NOT NULL,
+      allergies        TEXT,
+      notes            TEXT
+    );`);
+    sqlReady = true;
+    // Seed demo data
+    const demoOrders = getOrders();
+    demoOrders.forEach(o => insertSQL(o, true));
+    refreshSQLView();
+    console.log('✅ sql.js DB ready');
+  });
+};
+document.head.appendChild(sqlScript);
+
+function insertSQL(order, silent) {
+  if (!sqlReady || !db) return;
+  const stmt = `INSERT INTO tiffin_orders
+    (submitted_at, full_name, email, phone, street_address, city, postal_code,
+     unit_suite, dropoff_location, meal_plan, days_per_week, allergies, notes)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?);`;
+  const vals = [
+    order.submittedAt,
+    (order.firstName + ' ' + order.lastName).trim(),
+    order.email, order.phone, order.address,
+    order.city, order.postalCode,
+    order.buzzer || '',
+    order.dropoff || '',
+    order.mealPlan, order.daysPerWeek,
+    order.dietary || '',
+    order.notes || ''
+  ];
+  try {
+    db.run(stmt, vals);
+    const pretty = `INSERT INTO tiffin_orders\n  (submitted_at, full_name, email, phone, street_address,\n   city, postal_code, unit_suite, dropoff_location,\n   meal_plan, days_per_week, allergies, notes)\nVALUES\n  ('${vals.join("', '")}');`;
+    if (!silent) {
+      document.getElementById('lastInsertWrap').style.display = 'block';
+      document.getElementById('lastInsertSQL').textContent = pretty;
+    }
+    refreshSQLView();
+  } catch(e) { console.warn('SQL insert error:', e); }
+}
+
+function refreshSQLView() {
+  if (!sqlReady || !db) return;
+  try {
+    const res = db.exec('SELECT * FROM tiffin_orders ORDER BY sr_no DESC;');
+    renderSQLTable(res);
+    updateSQLStats();
+  } catch(e) {}
+}
+
+function runQuery() {
+  if (!sqlReady || !db) { alert('Database is still loading. Please wait a moment.'); return; }
+  const q = document.getElementById('sqlQuery').value.trim();
+  const errEl = document.getElementById('queryError');
+  errEl.style.display = 'none';
+  try {
+    const res = db.exec(q);
+    renderSQLTable(res);
+  } catch(e) {
+    errEl.textContent = '⚠ SQL Error: ' + e.message;
+    errEl.style.display = 'block';
+  }
+}
+
+function renderSQLTable(results) {
+  const head = document.getElementById('sqlResultsHead');
+  const body = document.getElementById('sqlResultsBody');
+  const empty = document.getElementById('sqlEmpty');
+  if (!results || results.length === 0 || results[0].values.length === 0) {
+    head.innerHTML = ''; body.innerHTML = '';
+    empty.style.display = 'block'; return;
+  }
+  empty.style.display = 'none';
+  const cols = results[0].columns;
+  const rows = results[0].values;
+  head.innerHTML = '<tr>' + cols.map(c => `<th>${c}</th>`).join('') + '</tr>';
+  body.innerHTML = rows.map((row, i) =>
+    '<tr>' + row.map((cell, ci) => {
+      if (ci === 0) return `<td class="muted">${cell}</td>`;
+      if (ci === 10) return `<td><span class="badge badge-orange">${cell||''}</span></td>`;
+      if (ci === 11) return `<td><span class="badge badge-teal">${cell||''}</span></td>`;
+      return `<td style="font-size:12px;max-width:140px;word-break:break-word;">${cell != null ? cell : '—'}</td>`;
+    }).join('') + '</tr>'
+  ).join('');
+}
+
+function updateSQLStats() {
+  if (!sqlReady || !db) return;
+  try {
+    const total = db.exec('SELECT COUNT(*) FROM tiffin_orders;')[0].values[0][0];
+    const today = new Date().toLocaleDateString('en-CA');
+    const todayCount = db.exec(`SELECT COUNT(*) FROM tiffin_orders WHERE submitted_at LIKE '${today}%';`)[0].values[0][0];
+    const planRes = db.exec('SELECT meal_plan, COUNT(*) as c FROM tiffin_orders GROUP BY meal_plan ORDER BY c DESC LIMIT 1;');
+    const cityRes = db.exec('SELECT city, COUNT(*) as c FROM tiffin_orders GROUP BY city ORDER BY c DESC LIMIT 1;');
+    document.getElementById('sql-total').textContent = total;
+    document.getElementById('sql-today').textContent = todayCount;
+    document.getElementById('sql-top-plan').textContent = planRes.length ? planRes[0].values[0][0] : '—';
+    document.getElementById('sql-top-city').textContent = cityRes.length ? cityRes[0].values[0][0] : '—';
+  } catch(e) {}
+}
+
+// ── DEMO SUBMISSION ───────────────────────────────────
+const demoData = [
+  { firstName:'Anita', lastName:'Patel', phone:'905-777-0201', email:'anita.patel@gmail.com', address:'45 Bramalea Rd', city:'Brampton', postalCode:'L6T 3N4', buzzer:'302', dropoff:'Front Door', mealPlan:'Standard', daysPerWeek:'5 Days (Mon–Fri)', dietary:'Vegetarian. No onion, no garlic.', notes:'Start April 7. Ring buzzer 302.', referral:'Friend / Family' },
+  { firstName:'Rahul', lastName:'Verma', phone:'416-888-0312', email:'rahul.v@outlook.com', address:'88 Finch Ave W', city:'North York', postalCode:'M3H 1N2', buzzer:'', dropoff:'Concierge / Lobby', mealPlan:'Deluxe', daysPerWeek:'6 Days (Mon–Sat)', dietary:'Halal. No pork.', notes:'Leave with concierge if not home.', referral:'Instagram' },
+  { firstName:'Sunita', lastName:'Kaur', phone:'905-333-0145', email:'sunita.kaur@yahoo.ca', address:'230 Hurontario St', city:'Mississauga', postalCode:'L5B 3C4', buzzer:'1104', dropoff:'Office / Workplace', mealPlan:'Premium', daysPerWeek:'7 Days (Full Week)', dietary:'Jain. No root vegetables.', notes:'Office on 3rd floor. Ask for Sunita.', referral:'Temple / Community' },
+  { firstName:'Mohammed', lastName:'Ali', phone:'647-222-0987', email:'m.ali@hotmail.com', address:'15 Dixon Rd', city:'Etobicoke', postalCode:'M9P 2L1', buzzer:'', dropoff:'Back Door', mealPlan:'Basic', daysPerWeek:'5 Days (Mon–Fri)', dietary:'Halal only. Nut-free.', notes:'Back door code is 4421.', referral:'Google Search' },
+  { firstName:'Deepa', lastName:'Nair', phone:'416-555-0765', email:'deepa.nair@rogers.com', address:'920 Sheppard Ave E', city:'Scarborough', postalCode:'M1B 3Y4', buzzer:'205', dropoff:'Front Door', mealPlan:'Standard', daysPerWeek:'5 Days (Mon–Fri)', dietary:'Vegan. Gluten-free.', notes:'Please avoid strong spices. Start March 25.', referral:'WhatsApp' },
+];
+let demoIndex = 0;
+
+function demoSubmit() {
+  if (!sqlReady) { alert('Database still loading — please wait a second and try again.'); return; }
+  const d = demoData[demoIndex % demoData.length];
+  demoIndex++;
+  const order = {
+    id: Date.now(),
+    submittedAt: new Date().toLocaleString('en-CA'),
+    ...d
+  };
+  const orders = getOrders();
+  orders.unshift(order);
+  saveOrders(orders);
+  insertSQL(order, false);
+
+  // Flash new row highlight
+  setTimeout(() => {
+    const firstRow = document.querySelector('#sqlResultsBody tr');
+    if (firstRow) {
+      firstRow.style.background = '#E6F4F6';
+      firstRow.style.transition = 'background 1.5s';
+      setTimeout(() => firstRow.style.background = '', 1600);
+    }
+  }, 100);
+
+  // Show last insert panel and scroll into view
+  document.getElementById('lastInsertWrap').style.display = 'block';
+  document.getElementById('lastInsertWrap').scrollIntoView({ behavior:'smooth', block:'nearest' });
+}
+
+function exportSQLDump() {
+  if (!sqlReady || !db) { alert('Database not ready.'); return; }
+  const rows = db.exec('SELECT * FROM tiffin_orders ORDER BY sr_no;');
+  let dump = `-- Dwarka Dish Tiffin Orders SQL Dump\n-- Generated: ${new Date().toLocaleString('en-CA')}\n\n`;
+  dump += `CREATE TABLE IF NOT EXISTS tiffin_orders (\n  sr_no INTEGER PRIMARY KEY AUTOINCREMENT,\n  submitted_at DATETIME,\n  full_name VARCHAR(120),\n  email VARCHAR(120),\n  phone VARCHAR(30),\n  street_address VARCHAR(200),\n  city VARCHAR(80),\n  postal_code VARCHAR(10),\n  unit_suite VARCHAR(40),\n  dropoff_location VARCHAR(60),\n  meal_plan VARCHAR(40),\n  days_per_week VARCHAR(30),\n  allergies TEXT,\n  notes TEXT\n);\n\n`;
+  if (rows.length && rows[0].values.length) {
+    rows[0].values.forEach(row => {
+      const escaped = row.map(v => v == null ? 'NULL' : `'${String(v).replace(/'/g,"''")}'`);
+      dump += `INSERT INTO tiffin_orders (submitted_at,full_name,email,phone,street_address,city,postal_code,unit_suite,dropoff_location,meal_plan,days_per_week,allergies,notes) VALUES (${escaped.slice(1).join(',')});\n`;
+    });
+  }
+  const blob = new Blob([dump], {type:'text/sql'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `dwarka_dish_db_${new Date().toISOString().slice(0,10)}.sql`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function clearSQLDB() {
+  if (!sqlReady || !db) return;
+  if (confirm('Clear ALL rows from the SQL database? This cannot be undone.')) {
+    db.run('DELETE FROM tiffin_orders;');
+    demoIndex = 0;
+    refreshSQLView();
+    document.getElementById('lastInsertWrap').style.display = 'none';
+  }
+}
+
+</script>
+</body>
+</html>
